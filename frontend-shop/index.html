@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopMe – Mua sắm thông minh</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: rgba(255,255,255,0.07);
+    --accent: #ff5c35;
+    --accent2: #ff9c35;
+    --text: #f0ede8;
+    --text-muted: #8a8799;
+    --card-hover: #1e1e2e;
+    --green: #22c55e;
+    --radius: 16px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height:100vh; overflow-x:hidden; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius:3px; }
+
+  /* HEADER */
+  header {
+    position: sticky; top:0; z-index:100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 5%;
+    display:flex; align-items:center; justify-content:space-between;
+    height: 68px;
+  }
+  .logo { font-family:'Syne',sans-serif; font-weight:800; font-size:1.5rem; letter-spacing:-0.03em; }
+  .logo span { color: var(--accent); }
+  nav { display:flex; gap:2rem; }
+  nav a { color: var(--text-muted); text-decoration:none; font-size:0.9rem; font-weight:500; transition:color 0.2s; cursor:pointer; }
+  nav a:hover, nav a.active { color: var(--text); }
+  .header-actions { display:flex; align-items:center; gap:1rem; }
+  .search-bar {
+    display:flex; align-items:center; gap:0.5rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius:100px; padding:0.45rem 1rem;
+    transition: border-color 0.2s;
+  }
+  .search-bar:focus-within { border-color: rgba(255,92,53,0.5); }
+  .search-bar input { background:none; border:none; color:var(--text); font-size:0.875rem; width:180px; outline:none; font-family:'DM Sans',sans-serif; }
+  .search-bar input::placeholder { color: var(--text-muted); }
+  .btn-icon {
+    width:40px; height:40px; border-radius:50%; border:1px solid var(--border);
+    background:var(--surface); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition: all 0.2s; position:relative; color:var(--text); font-size:1.1rem;
+  }
+  .btn-icon:hover { border-color: var(--accent); background: rgba(255,92,53,0.1); }
+  .cart-badge {
+    position:absolute; top:-4px; right:-4px;
+    background: var(--accent); color:#fff; font-size:0.65rem; font-weight:700;
+    width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    display:none;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 80px 5% 60px;
+    display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center;
+    min-height: 480px;
+    background: radial-gradient(ellipse at 70% 50%, rgba(255,92,53,0.08) 0%, transparent 60%);
+  }
+  .hero-label { display:inline-flex; align-items:center; gap:0.5rem; background:rgba(255,92,53,0.15); color:var(--accent); font-size:0.8rem; font-weight:600; padding:0.35rem 0.85rem; border-radius:100px; border:1px solid rgba(255,92,53,0.3); margin-bottom:1.5rem; letter-spacing:0.05em; text-transform:uppercase; }
+  .hero h1 { font-family:'Syne',sans-serif; font-size:clamp(2.5rem,5vw,4rem); font-weight:800; line-height:1.05; letter-spacing:-0.04em; margin-bottom:1.2rem; }
+  .hero h1 em { color:var(--accent); font-style:normal; }
+  .hero p { color:var(--text-muted); font-size:1.05rem; line-height:1.7; margin-bottom:2rem; max-width:440px; }
+  .btn-primary {
+    display:inline-flex; align-items:center; gap:0.5rem;
+    background: var(--accent); color:#fff; font-weight:600; font-size:0.95rem;
+    padding:0.85rem 2rem; border-radius:100px; border:none; cursor:pointer;
+    transition: all 0.25s; font-family:'DM Sans',sans-serif; text-decoration:none;
+  }
+  .btn-primary:hover { background:#ff7755; transform:translateY(-2px); box-shadow:0 12px 30px rgba(255,92,53,0.3); }
+  .hero-visual {
+    display:grid; grid-template-columns:1fr 1fr; gap:1rem;
+  }
+  .hero-card {
+    background: var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:1.2rem; cursor:pointer; transition: all 0.25s;
+    animation: float 3s ease-in-out infinite;
+  }
+  .hero-card:nth-child(2) { animation-delay:0.5s; margin-top:1.5rem; }
+  .hero-card:nth-child(3) { animation-delay:1s; }
+  .hero-card:nth-child(4) { animation-delay:1.5s; margin-top:1.5rem; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  .hero-card:hover { border-color: rgba(255,92,53,0.4); background: var(--card-hover); }
+  .hero-card-emoji { font-size:2rem; margin-bottom:0.6rem; }
+  .hero-card-name { font-size:0.82rem; font-weight:600; color:var(--text); }
+  .hero-card-price { font-size:0.78rem; color:var(--accent); margin-top:0.2rem; }
+
+  /* CATEGORIES */
+  .section { padding: 60px 5%; }
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; }
+  .section-title { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:700; letter-spacing:-0.03em; }
+  .see-all { color:var(--accent); font-size:0.875rem; font-weight:500; cursor:pointer; text-decoration:none; transition:opacity 0.2s; }
+  .see-all:hover { opacity:0.75; }
+  .categories-grid {
+    display:grid; grid-template-columns:repeat(5,1fr); gap:1rem;
+  }
+  .cat-card {
+    background: var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:1.5rem 1rem; text-align:center; cursor:pointer; transition: all 0.25s;
+  }
+  .cat-card:hover, .cat-card.active { border-color: var(--accent); background: rgba(255,92,53,0.08); }
+  .cat-emoji { font-size:2rem; margin-bottom:0.6rem; }
+  .cat-name { font-size:0.82rem; font-weight:600; color:var(--text); }
+  .cat-count { font-size:0.75rem; color:var(--text-muted); margin-top:0.2rem; }
+
+  /* PRODUCTS GRID */
+  .products-grid {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem;
+  }
+  .product-card {
+    background: var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    overflow:hidden; cursor:pointer; transition: all 0.3s; position:relative;
+  }
+  .product-card:hover { border-color: rgba(255,92,53,0.3); transform:translateY(-4px); box-shadow:0 20px 40px rgba(0,0,0,0.4); }
+  .product-img {
+    height:180px; background: var(--surface2);
+    display:flex; align-items:center; justify-content:center; font-size:3.5rem;
+    position:relative; overflow:hidden;
+  }
+  .product-img::after {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.2));
+  }
+  .product-badge {
+    position:absolute; top:10px; left:10px; z-index:1;
+    background: var(--accent); color:#fff; font-size:0.7rem; font-weight:700;
+    padding:0.2rem 0.5rem; border-radius:6px; text-transform:uppercase;
+  }
+  .product-wishlist {
+    position:absolute; top:10px; right:10px; z-index:1;
+    width:32px; height:32px; border-radius:50%; background:rgba(0,0,0,0.5);
+    display:flex; align-items:center; justify-content:center; font-size:0.9rem;
+    opacity:0; transition: opacity 0.2s; cursor:pointer;
+  }
+  .product-card:hover .product-wishlist { opacity:1; }
+  .product-info { padding:1rem 1.1rem 1.2rem; }
+  .product-cat { font-size:0.72rem; color:var(--accent); font-weight:600; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.3rem; }
+  .product-name { font-size:0.92rem; font-weight:600; line-height:1.4; margin-bottom:0.6rem; }
+  .product-rating { display:flex; align-items:center; gap:0.3rem; font-size:0.78rem; color:var(--text-muted); margin-bottom:0.8rem; }
+  .stars { color:#f59e0b; }
+  .product-footer { display:flex; align-items:center; justify-content:space-between; }
+  .product-price { font-family:'Syne',sans-serif; font-size:1.05rem; font-weight:700; }
+  .product-price-old { font-size:0.8rem; color:var(--text-muted); text-decoration:line-through; }
+  .btn-add-cart {
+    width:34px; height:34px; border-radius:50%; background:var(--accent);
+    border:none; color:#fff; font-size:1rem; cursor:pointer; transition: all 0.2s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .btn-add-cart:hover { background:#ff7755; transform:scale(1.1); }
+
+  /* AI CHATBOT */
+  .ai-fab {
+    position:fixed; bottom:2rem; right:2rem; z-index:200;
+    width:60px; height:60px; border-radius:50%;
+    background: linear-gradient(135deg, var(--accent), #ff9c35);
+    border:none; cursor:pointer; font-size:1.5rem;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 30px rgba(255,92,53,0.4);
+    transition: all 0.3s;
+    animation: pulse-fab 2s ease-in-out infinite;
+  }
+  @keyframes pulse-fab { 0%,100%{box-shadow:0 8px 30px rgba(255,92,53,0.4)} 50%{box-shadow:0 8px 50px rgba(255,92,53,0.7)} }
+  .ai-fab:hover { transform:scale(1.1); }
+
+  .ai-panel {
+    position:fixed; bottom:100px; right:2rem; z-index:200;
+    width:360px; background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; box-shadow:0 30px 80px rgba(0,0,0,0.6);
+    display:none; flex-direction:column; overflow:hidden;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .ai-panel.open { display:flex; }
+  .ai-header {
+    padding:1rem 1.2rem; background:linear-gradient(135deg,rgba(255,92,53,0.2),rgba(255,156,53,0.1));
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .ai-header-info { display:flex; align-items:center; gap:0.75rem; }
+  .ai-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#ff9c35); display:flex; align-items:center; justify-content:center; font-size:1.1rem; }
+  .ai-name { font-weight:700; font-size:0.9rem; }
+  .ai-status { font-size:0.75rem; color:var(--green); }
+  .ai-close { background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer; padding:0.25rem; }
+  .ai-messages { flex:1; max-height:320px; overflow-y:auto; padding:1rem; display:flex; flex-direction:column; gap:0.75rem; }
+  .ai-msg { display:flex; gap:0.5rem; align-items:flex-start; }
+  .ai-msg.user { flex-direction:row-reverse; }
+  .ai-bubble {
+    max-width:78%; background:var(--surface2); border-radius:14px; padding:0.65rem 0.9rem;
+    font-size:0.85rem; line-height:1.5; border:1px solid var(--border);
+  }
+  .ai-msg.user .ai-bubble { background:rgba(255,92,53,0.15); border-color:rgba(255,92,53,0.3); }
+  .ai-suggestions { display:flex; flex-wrap:wrap; gap:0.4rem; padding:0 1rem 0.75rem; }
+  .ai-suggestion {
+    background:var(--surface2); border:1px solid var(--border); border-radius:100px;
+    font-size:0.75rem; padding:0.3rem 0.7rem; cursor:pointer; color:var(--text-muted);
+    transition:all 0.2s; font-family:'DM Sans',sans-serif;
+  }
+  .ai-suggestion:hover { border-color:var(--accent); color:var(--accent); }
+  .ai-input-area { display:flex; gap:0.5rem; padding:0.75rem 1rem; border-top:1px solid var(--border); }
+  .ai-input {
+    flex:1; background:var(--surface2); border:1px solid var(--border);
+    border-radius:100px; padding:0.55rem 1rem; color:var(--text); font-size:0.85rem;
+    font-family:'DM Sans',sans-serif; outline:none; transition:border-color 0.2s;
+  }
+  .ai-input:focus { border-color:rgba(255,92,53,0.5); }
+  .ai-send {
+    width:36px; height:36px; border-radius:50%; background:var(--accent);
+    border:none; color:#fff; font-size:0.95rem; cursor:pointer; transition:all 0.2s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ai-send:hover { background:#ff7755; }
+
+  /* CART SIDEBAR */
+  .cart-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:300;
+    display:none; animation: fadeIn 0.2s;
+  }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .cart-overlay.open { display:block; }
+  .cart-drawer {
+    position:fixed; top:0; right:0; width:420px; height:100vh; z-index:301;
+    background:var(--surface); border-left:1px solid var(--border);
+    display:flex; flex-direction:column;
+    transform:translateX(100%); transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .cart-overlay.open .cart-drawer { transform:translateX(0); }
+  .cart-drawer-header {
+    padding:1.5rem; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .cart-drawer-title { font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:700; }
+  .cart-close { background:none; border:none; color:var(--text-muted); font-size:1.4rem; cursor:pointer; }
+  .cart-items { flex:1; overflow-y:auto; padding:1rem 1.5rem; display:flex; flex-direction:column; gap:1rem; }
+  .cart-item {
+    display:flex; gap:1rem; align-items:center;
+    background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:0.9rem;
+  }
+  .cart-item-emoji { font-size:2rem; width:50px; height:50px; background:var(--bg); border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .cart-item-info { flex:1; min-width:0; }
+  .cart-item-name { font-size:0.875rem; font-weight:600; margin-bottom:0.2rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cart-item-price { font-size:0.8rem; color:var(--accent); font-weight:600; }
+  .cart-item-qty { display:flex; align-items:center; gap:0.5rem; }
+  .qty-btn { width:26px; height:26px; border-radius:6px; background:var(--bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s; }
+  .qty-btn:hover { border-color:var(--accent); }
+  .qty-val { font-size:0.875rem; font-weight:600; min-width:20px; text-align:center; }
+  .cart-item-remove { background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:1rem; padding:0.2rem; transition:color 0.15s; }
+  .cart-item-remove:hover { color:#ef4444; }
+  .cart-empty { text-align:center; padding:3rem 1rem; color:var(--text-muted); }
+  .cart-empty-icon { font-size:3rem; margin-bottom:1rem; }
+  .cart-footer { padding:1.5rem; border-top:1px solid var(--border); }
+  .cart-summary { margin-bottom:1rem; }
+  .cart-summary-row { display:flex; justify-content:space-between; font-size:0.875rem; margin-bottom:0.5rem; color:var(--text-muted); }
+  .cart-total { display:flex; justify-content:space-between; font-size:1.05rem; font-weight:700; padding-top:0.75rem; border-top:1px solid var(--border); }
+  .btn-checkout { width:100%; padding:0.9rem; background:var(--accent); color:#fff; border:none; border-radius:100px; font-size:0.95rem; font-weight:700; cursor:pointer; transition:all 0.2s; font-family:'DM Sans',sans-serif; }
+  .btn-checkout:hover { background:#ff7755; }
+
+  /* CHECKOUT MODAL */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:400;
+    display:none; align-items:center; justify-content:center;
+    animation: fadeIn 0.2s;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--surface); border:1px solid var(--border); border-radius:24px;
+    width:560px; max-width:95vw; max-height:90vh; overflow-y:auto;
+    animation: scaleIn 0.3s ease;
+  }
+  @keyframes scaleIn { from{transform:scale(0.95);opacity:0} to{transform:scale(1);opacity:1} }
+  .modal-header { padding:1.5rem 2rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; background:var(--surface); z-index:1; }
+  .modal-title { font-family:'Syne',sans-serif; font-size:1.3rem; font-weight:700; }
+  .modal-close { background:none; border:none; color:var(--text-muted); font-size:1.4rem; cursor:pointer; }
+  .modal-body { padding:2rem; }
+  .modal-steps { display:flex; gap:0; margin-bottom:2rem; }
+  .modal-step {
+    flex:1; text-align:center; padding-bottom:0.75rem;
+    border-bottom:2px solid var(--border);
+    font-size:0.8rem; color:var(--text-muted); font-weight:500; transition:all 0.2s;
+  }
+  .modal-step.active { border-color:var(--accent); color:var(--accent); font-weight:700; }
+  .modal-step.done { border-color:var(--green); color:var(--green); }
+  .form-group { margin-bottom:1.2rem; }
+  .form-label { display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.04em; }
+  .form-input {
+    width:100%; background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:0.75rem 1rem; color:var(--text); font-size:0.9rem;
+    font-family:'DM Sans',sans-serif; outline:none; transition:border-color 0.2s;
+  }
+  .form-input:focus { border-color:rgba(255,92,53,0.5); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .payment-methods { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; }
+  .pay-method {
+    border:2px solid var(--border); border-radius:12px; padding:1rem;
+    cursor:pointer; transition:all 0.2s; text-align:center;
+  }
+  .pay-method:hover { border-color:rgba(255,92,53,0.4); }
+  .pay-method.selected { border-color:var(--accent); background:rgba(255,92,53,0.08); }
+  .pay-method-icon { font-size:1.5rem; margin-bottom:0.4rem; }
+  .pay-method-name { font-size:0.82rem; font-weight:600; }
+  .order-confirm-items { background:var(--surface2); border-radius:12px; padding:1rem; margin-bottom:1rem; }
+  .confirm-item { display:flex; justify-content:space-between; font-size:0.875rem; padding:0.4rem 0; border-bottom:1px solid var(--border); }
+  .confirm-item:last-child { border:none; }
+  .confirm-total { display:flex; justify-content:space-between; font-weight:700; font-size:1.05rem; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid var(--border); }
+  .success-screen { text-align:center; padding:2rem 0; }
+  .success-icon { font-size:4rem; margin-bottom:1rem; }
+  .success-title { font-family:'Syne',sans-serif; font-size:1.5rem; font-weight:700; margin-bottom:0.5rem; }
+  .success-msg { color:var(--text-muted); font-size:0.9rem; line-height:1.6; }
+  .modal-footer { padding:0 2rem 2rem; display:flex; gap:0.75rem; }
+  .btn-secondary { flex:1; padding:0.85rem; background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:100px; font-size:0.9rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+  .btn-secondary:hover { border-color:var(--accent); }
+  .btn-next { flex:2; padding:0.85rem; background:var(--accent); color:#fff; border:none; border-radius:100px; font-size:0.9rem; font-weight:700; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+  .btn-next:hover { background:#ff7755; }
+
+  /* TOAST */
+  .toast-container { position:fixed; bottom:100px; left:50%; transform:translateX(-50%); z-index:500; display:flex; flex-direction:column; gap:0.5rem; pointer-events:none; }
+  .toast {
+    background:var(--surface2); border:1px solid var(--border); border-radius:100px;
+    padding:0.7rem 1.2rem; font-size:0.85rem; font-weight:500;
+    display:flex; align-items:center; gap:0.5rem;
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.2s forwards;
+    white-space:nowrap;
+  }
+  @keyframes toastIn { from{transform:translateY(10px);opacity:0} to{transform:translateY(0);opacity:1} }
+  @keyframes toastOut { to{transform:translateY(-10px);opacity:0} }
+
+  /* AI RECOMMENDATIONS */
+  .ai-recs { padding: 60px 5%; background: linear-gradient(to bottom, transparent, rgba(255,92,53,0.04), transparent); }
+  .ai-recs-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; margin-top:1.5rem; }
+
+  /* LOADING DOTS */
+  .loading-dots { display:flex; gap:4px; align-items:center; padding:0.5rem; }
+  .loading-dots span { width:6px; height:6px; border-radius:50%; background:var(--accent); animation:dot 1.2s ease-in-out infinite; }
+  .loading-dots span:nth-child(2) { animation-delay:0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay:0.4s; }
+  @keyframes dot { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1.1)} }
+
+  /* RESPONSIVE */
+  @media(max-width:900px) {
+    .hero { grid-template-columns:1fr; }
+    .hero-visual { display:none; }
+    .categories-grid { grid-template-columns:repeat(5,1fr); }
+    .products-grid { grid-template-columns:repeat(2,1fr); }
+    .ai-recs-grid { grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+
+<script>
+  // ShopMe Gateway Configuration
+  window.SHOPME_GATEWAY = window.location.hostname === 'localhost'
+    ? 'http://localhost:80'
+    : '';  // same-origin via nginx
+
+  // Auto-load recommendations from AI service
+  async function loadRecommendations() {
+    try {
+      const userId = localStorage.getItem('shopme_user_id') || 'anon';
+      const resp = await fetch(window.SHOPME_GATEWAY + '/recommend?user_id=' + userId + '&limit=8');
+      if (!resp.ok) return;
+      const data = await resp.json();
+      window.AI_RECOMMENDATIONS = data.results || [];
+      // Dispatch event so page can react
+      window.dispatchEvent(new CustomEvent('shopme:recommendations', {detail: data.results}));
+    } catch(e) { /* silently fail */ }
+  }
+
+  // Log behavior to AI service
+  async function logBehavior(productId, service, action='view', productName='', productPrice=0) {
+    try {
+      const userId = localStorage.getItem('shopme_user_id') || 'anon';
+      await fetch(window.SHOPME_GATEWAY + '/behavior', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          user_id: userId,
+          product_id: productId,
+          service: service,
+          action: action,
+          product_name: productName,
+          product_price: productPrice,
+        })
+      });
+    } catch(e) {}
+  }
+
+  // Checkout via order-service
+  async function checkoutToBackend(cartItems, customerInfo) {
+    const userId = localStorage.getItem('shopme_user_id') || '0';
+    const payload = {
+      user_id: parseInt(userId) || 0,
+      customer_name: customerInfo.name || '',
+      address: customerInfo.address || '',
+      phone: customerInfo.phone || '',
+      payment_method: customerInfo.paymentMethod || 'cash',
+      note: customerInfo.note || '',
+      items: cartItems.map(item => ({
+        product_id: item.id,
+        service_name: item.category || 'unknown',
+        product_name: item.name,
+        image_emoji: item.emoji,
+        quantity: item.qty,
+        unit_price: item.price,
+      }))
+    };
+    const resp = await fetch(window.SHOPME_GATEWAY + '/orders/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    return resp.json();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadRecommendations();
+  });
+</script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Shop<span>Me</span></div>
+  <nav>
+    <a class="active" onclick="showSection('home')">Trang chủ</a>
+    <a onclick="showSection('products')">Sản phẩm</a>
+    <a onclick="showSection('deals')">Ưu đãi</a>
+    <a onclick="">Về chúng tôi</a>
+  </nav>
+  <div class="header-actions">
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" placeholder="Tìm kiếm sản phẩm..." id="searchInput" oninput="filterProducts()">
+    </div>
+    <button class="btn-icon" onclick="openCart()">
+      🛒
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <button class="btn-icon">👤</button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="heroSection">
+  <div class="hero-content">
+    <div class="hero-label">✨ Mới – AI tư vấn sản phẩm thông minh</div>
+    <h1>Mua sắm thông minh hơn với <em>ShopMe</em></h1>
+    <p>Khám phá hàng nghìn sản phẩm chất lượng. AI của chúng tôi sẽ giúp bạn tìm đúng thứ mình cần trong vài giây.</p>
+    <button class="btn-primary" onclick="document.querySelector('#productsSection').scrollIntoView({behavior:'smooth'})">
+      Khám phá ngay →
+    </button>
+  </div>
+  <div class="hero-visual" id="heroVisual"></div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Danh mục sản phẩm</h2>
+    <a class="see-all" onclick="setCategory('all')">Xem tất cả</a>
+  </div>
+  <div class="categories-grid" id="categoriesGrid"></div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section" id="productsSection">
+  <div class="section-header">
+    <h2 class="section-title" id="productsTitle">Sản phẩm nổi bật</h2>
+    <a class="see-all">Xem thêm</a>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- AI RECOMMENDATIONS -->
+<section class="ai-recs" id="aiRecsSection">
+  <div class="section-header">
+    <div>
+      <div class="hero-label" style="margin-bottom:0.5rem">🤖 AI Gợi ý</div>
+      <h2 class="section-title">Dành riêng cho bạn</h2>
+    </div>
+  </div>
+  <div class="ai-recs-grid" id="aiRecsGrid"></div>
+</section>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="handleCartOverlayClick(event)">
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="cart-drawer-header">
+      <span class="cart-drawer-title">🛒 Giỏ hàng</span>
+      <button class="cart-close" onclick="closeCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer" id="cartFooter" style="display:none">
+      <div class="cart-summary">
+        <div class="cart-summary-row"><span>Tạm tính</span><span id="cartSubtotal">0đ</span></div>
+        <div class="cart-summary-row"><span>Phí vận chuyển</span><span>Miễn phí</span></div>
+      </div>
+      <div class="cart-total"><span>Tổng cộng</span><span id="cartTotal">0đ</span></div>
+      <br>
+      <button class="btn-checkout" onclick="openCheckout()">Thanh toán ngay →</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Thanh toán</span>
+      <button class="modal-close" onclick="closeCheckout()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- AI CHATBOT FAB -->
+<button class="ai-fab" onclick="toggleAI()" title="Tư vấn AI">🤖</button>
+
+<!-- AI PANEL -->
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-header">
+    <div class="ai-header-info">
+      <div class="ai-avatar">🤖</div>
+      <div>
+        <div class="ai-name">ShopMe AI</div>
+        <div class="ai-status" id="aiStatusLabel">● Đang hoạt động</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button id="graphToggleBtn" onclick="toggleGraphMode()" title="Chế độ Knowledge Graph"
+        style="background:#1a1a2e;border:1px solid #6c63ff;color:#a78bfa;border-radius:12px;
+               padding:3px 9px;font-size:0.7rem;cursor:pointer;transition:all .2s">
+        🕸️ Graph
+      </button>
+      <button class="ai-close" onclick="toggleAI()">✕</button>
+    </div>
+  </div>
+  <div class="ai-messages" id="aiMessages"></div>
+  <div id="aiProductCards" style="padding:4px 12px 0;display:none"></div>
+  <div class="ai-suggestions" id="aiSuggestions"></div>
+  <div class="ai-input-area">
+    <input class="ai-input" id="aiInput" placeholder="Hỏi AI về sản phẩm..." onkeydown="if(event.key==='Enter')sendAI()">
+    <button class="ai-send" onclick="sendAI()">➤</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+
+let CATEGORIES = [];
+let PRODUCTS = [];
+
+async function fetchCategories() {
+  try {
+    const resp = await fetch(window.SHOPME_GATEWAY + '/categories');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    CATEGORIES = await resp.json();
+    renderCategories();
+  } catch(e) {
+    console.error('fetchCategories error:', e);
+    // Fallback categories
+    CATEGORIES = [
+      {id:'laptop',emoji:'💻',name:'Laptop',count:8},
+      {id:'mobile',emoji:'📱',name:'Điện thoại',count:8},
+      {id:'tablet',emoji:'📱',name:'Máy tính bảng',count:6},
+      {id:'clothes',emoji:'👕',name:'Thời trang',count:8},
+      {id:'shoes',emoji:'👟',name:'Giày dép',count:8},
+      {id:'book',emoji:'📚',name:'Sách',count:8},
+      {id:'food',emoji:'🍜',name:'Thực phẩm',count:8},
+      {id:'beauty',emoji:'💄',name:'Làm đẹp',count:8},
+      {id:'furniture',emoji:'🪑',name:'Nội thất',count:8},
+      {id:'sport',emoji:'🏸',name:'Thể thao',count:8},
+    ];
+    renderCategories();
+  }
+}
+
+// Fallback catalog – mirrors ai-service PRODUCT_CATALOG
+const FALLBACK_PRODUCTS = [
+  {id:'laptop_1',  category:'laptop',    name:'MacBook Air M3 13"',           price:28990000, oldPrice:32000000, emoji:'💻', badge:'Hot',      rating:4.9, reviews:1203},
+  {id:'laptop_2',  category:'laptop',    name:'Dell XPS 15 OLED',             price:42000000, oldPrice:48000000, emoji:'🖥️', badge:'Sale',    rating:4.8, reviews:567},
+  {id:'laptop_3',  category:'laptop',    name:'ASUS ROG Zephyrus G14',        price:35500000, oldPrice:39000000, emoji:'🎮', badge:'Gaming',   rating:4.7, reviews:892},
+  {id:'laptop_4',  category:'laptop',    name:'Lenovo ThinkPad X1 Carbon',    price:38000000, oldPrice:43000000, emoji:'💼', badge:'Business', rating:4.6, reviews:324},
+  {id:'laptop_5',  category:'laptop',    name:'HP Pavilion 15 Gaming',        price:18500000, oldPrice:21000000, emoji:'🎯', badge:'Sale',     rating:4.4, reviews:1543},
+  {id:'laptop_6',  category:'laptop',    name:'Acer Swift 3 OLED',            price:19900000, oldPrice:23000000, emoji:'✨', badge:'New',      rating:4.5, reviews:678},
+  {id:'laptop_7',  category:'laptop',    name:'MSI Titan GT77',               price:79000000, oldPrice:85000000, emoji:'🏆', badge:'Flagship', rating:4.9, reviews:145},
+  {id:'laptop_8',  category:'laptop',    name:'Xiaomi Book Pro 14',           price:16500000, oldPrice:19000000, emoji:'📱', badge:'Sale',     rating:4.3, reviews:456},
+  {id:'mobile_1',  category:'mobile',    name:'iPhone 15 Pro Max',            price:33990000, oldPrice:38000000, emoji:'📱', badge:'Hot',      rating:4.9, reviews:2341},
+  {id:'mobile_2',  category:'mobile',    name:'Samsung Galaxy S24 Ultra',     price:31990000, oldPrice:36000000, emoji:'📱', badge:'',         rating:4.8, reviews:1876},
+  {id:'mobile_3',  category:'mobile',    name:'Xiaomi 14 Ultra',              price:21990000, oldPrice:25000000, emoji:'📱', badge:'New',      rating:4.7, reviews:923},
+  {id:'mobile_4',  category:'mobile',    name:'Samsung Galaxy A55',           price: 9490000, oldPrice:11000000, emoji:'📱', badge:'Sale',     rating:4.5, reviews:3421},
+  {id:'mobile_5',  category:'mobile',    name:'OPPO Reno 11 Pro',             price:12990000, oldPrice:15000000, emoji:'📱', badge:'',         rating:4.4, reviews:567},
+  {id:'mobile_6',  category:'mobile',    name:'Vivo V30 Pro',                 price:10990000, oldPrice:12500000, emoji:'📱', badge:'New',      rating:4.3, reviews:234},
+  {id:'mobile_7',  category:'mobile',    name:'Google Pixel 8',               price:18990000, oldPrice:22000000, emoji:'📱', badge:'',         rating:4.6, reviews:432},
+  {id:'mobile_8',  category:'mobile',    name:'Realme GT Neo 5',              price: 8490000, oldPrice: 9900000, emoji:'📱', badge:'Sale',     rating:4.2, reviews:678},
+  {id:'tablet_1',  category:'tablet',    name:'iPad Pro M4 11"',              price:22990000, oldPrice:26000000, emoji:'📱', badge:'Hot',      rating:4.9, reviews:1230},
+  {id:'tablet_2',  category:'tablet',    name:'Samsung Galaxy Tab S9+',       price:19990000, oldPrice:23000000, emoji:'📱', badge:'',         rating:4.7, reviews:876},
+  {id:'tablet_3',  category:'tablet',    name:'iPad Air M2',                  price:16990000, oldPrice:19000000, emoji:'📱', badge:'New',      rating:4.8, reviews:654},
+  {id:'tablet_4',  category:'tablet',    name:'Xiaomi Pad 6 Pro',             price: 8990000, oldPrice:10500000, emoji:'📱', badge:'Sale',     rating:4.4, reviews:432},
+  {id:'tablet_5',  category:'tablet',    name:'Lenovo Tab P12 Pro',           price:12990000, oldPrice:15000000, emoji:'📱', badge:'',         rating:4.3, reviews:234},
+  {id:'tablet_6',  category:'tablet',    name:'Huawei MatePad Pro 13',        price:14990000, oldPrice:17000000, emoji:'📱', badge:'',         rating:4.5, reviews:345},
+  {id:'clothes_1', category:'clothes',   name:'Áo Khoác Bomber Y2K',          price:  450000, oldPrice:  590000, emoji:'🧥', badge:'New',      rating:4.7, reviews:892},
+  {id:'clothes_2', category:'clothes',   name:'Áo Phông Oversize Cotton',     price:  250000, oldPrice:  320000, emoji:'👕', badge:'',         rating:4.5, reviews:2341},
+  {id:'clothes_3', category:'clothes',   name:'Váy Midi Hoa Nhí',             price:  380000, oldPrice:  490000, emoji:'👗', badge:'Hot',      rating:4.6, reviews:1234},
+  {id:'clothes_4', category:'clothes',   name:'Quần Jeans Slim Fit',          price:  650000, oldPrice:  820000, emoji:'👖', badge:'',         rating:4.4, reviews:567},
+  {id:'clothes_5', category:'clothes',   name:'Áo Dài Cách Tân',              price:  890000, oldPrice: 1200000, emoji:'👘', badge:'New',      rating:4.8, reviews:234},
+  {id:'clothes_6', category:'clothes',   name:'Hoodie Unisex Basic',          price:  420000, oldPrice:  550000, emoji:'🧥', badge:'Sale',     rating:4.5, reviews:876},
+  {id:'clothes_7', category:'clothes',   name:'Áo Sơ Mi Linen Nam',           price:  350000, oldPrice:  450000, emoji:'👔', badge:'',         rating:4.3, reviews:432},
+  {id:'clothes_8', category:'clothes',   name:'Đầm Công Sở Thanh Lịch',       price:  720000, oldPrice:  950000, emoji:'👗', badge:'Sale',     rating:4.6, reviews:654},
+  {id:'shoes_1',   category:'shoes',     name:'Nike Air Force 1 Low',         price: 2650000, oldPrice: 3200000, emoji:'👟', badge:'Hot',      rating:4.8, reviews:3421},
+  {id:'shoes_2',   category:'shoes',     name:'Adidas Ultraboost 23',         price: 3990000, oldPrice: 4800000, emoji:'🏃', badge:'',         rating:4.7, reviews:1876},
+  {id:'shoes_3',   category:'shoes',     name:'Converse Chuck Taylor',        price: 1490000, oldPrice: 1800000, emoji:'👟', badge:'Classic',  rating:4.6, reviews:2341},
+  {id:'shoes_4',   category:'shoes',     name:'Vans Old Skool',               price: 1890000, oldPrice: 2200000, emoji:'👟', badge:'',         rating:4.5, reviews:1234},
+  {id:'shoes_5',   category:'shoes',     name:'New Balance 574',              price: 2490000, oldPrice: 3000000, emoji:'👟', badge:'New',      rating:4.6, reviews:876},
+  {id:'shoes_6',   category:'shoes',     name:'Puma RS-X3',                   price: 2190000, oldPrice: 2700000, emoji:'👟', badge:'Sale',     rating:4.4, reviews:654},
+  {id:'shoes_7',   category:'shoes',     name:'Jordan 1 Retro High OG',       price: 5500000, oldPrice: 6500000, emoji:'🏀', badge:'Limited',  rating:4.9, reviews:432},
+  {id:'shoes_8',   category:'shoes',     name:"Biti's Hunter X",              price:  890000, oldPrice: 1100000, emoji:'👟', badge:'',         rating:4.3, reviews:2341},
+  {id:'book_1',    category:'book',      name:'Đắc Nhân Tâm',                 price:   86000, oldPrice:  110000, emoji:'📖', badge:'Bestseller',rating:4.9,reviews:8921},
+  {id:'book_2',    category:'book',      name:'Atomic Habits',                price:  118000, oldPrice:  150000, emoji:'🔥', badge:'Hot',      rating:4.8, reviews:6543},
+  {id:'book_3',    category:'book',      name:'Clean Code',                   price:  245000, oldPrice:  320000, emoji:'💻', badge:'',         rating:4.7, reviews:2341},
+  {id:'book_4',    category:'book',      name:'Nhà Giả Kim',                  price:   79000, oldPrice:  100000, emoji:'📚', badge:'',         rating:4.8, reviews:5432},
+  {id:'book_5',    category:'book',      name:'Tư Duy Phản Biện',             price:   95000, oldPrice:  125000, emoji:'🧠', badge:'New',      rating:4.6, reviews:1234},
+  {id:'book_6',    category:'book',      name:'Sapiens: Lược Sử Loài Người',  price:  189000, oldPrice:  240000, emoji:'🌍', badge:'',         rating:4.9, reviews:3456},
+  {id:'book_7',    category:'book',      name:'Deep Work',                    price:  125000, oldPrice:  160000, emoji:'💡', badge:'Hot',      rating:4.7, reviews:2345},
+  {id:'book_8',    category:'book',      name:'The Lean Startup',             price:  145000, oldPrice:  185000, emoji:'🚀', badge:'',         rating:4.5, reviews:1876},
+  {id:'food_1',    category:'food',      name:'Mì Hảo Hảo Tôm Chua Cay',     price:    5000, oldPrice:    6000, emoji:'🍜', badge:'',         rating:4.5, reviews:52341},
+  {id:'food_2',    category:'food',      name:'Cà Phê Trung Nguyên Legend',   price:   85000, oldPrice:  110000, emoji:'☕', badge:'Hot',      rating:4.8, reviews:4321},
+  {id:'food_3',    category:'food',      name:'Trà Sữa Bobapop',              price:   45000, oldPrice:   55000, emoji:'🧋', badge:'New',      rating:4.4, reviews:1234},
+  {id:'food_4',    category:'food',      name:'Bánh Mì Que Phan Thiết',       price:   25000, oldPrice:   30000, emoji:'🥖', badge:'',         rating:4.6, reviews:3456},
+  {id:'food_5',    category:'food',      name:'Nước Mắm Phú Quốc 40°',        price:   95000, oldPrice:  120000, emoji:'🫙', badge:'',         rating:4.7, reviews:2341},
+  {id:'food_6',    category:'food',      name:'Socola Marou Đen 70%',         price:  150000, oldPrice:  190000, emoji:'🍫', badge:'Premium',  rating:4.8, reviews:876},
+  {id:'food_7',    category:'food',      name:"Snack Lay's 5 gói",            price:   55000, oldPrice:   70000, emoji:'🍟', badge:'Sale',     rating:4.3, reviews:5678},
+  {id:'food_8',    category:'food',      name:'Yến Sào Thiên Nhiên',          price: 1200000, oldPrice: 1500000, emoji:'🫙', badge:'Premium',  rating:4.9, reviews:345},
+  {id:'beauty_1',  category:'beauty',    name:'Son Kem Velvet Rouge',         price:  380000, oldPrice:  490000, emoji:'💄', badge:'Hot',      rating:4.8, reviews:4321},
+  {id:'beauty_2',  category:'beauty',    name:'Kem Chống Nắng Anessa SPF50',  price:  485000, oldPrice:  620000, emoji:'🧴', badge:'',         rating:4.9, reviews:6543},
+  {id:'beauty_3',  category:'beauty',    name:'Serum Vitamin C 20%',         price: 1890000, oldPrice: 2400000, emoji:'✨', badge:'New',      rating:4.7, reviews:2341},
+  {id:'beauty_4',  category:'beauty',    name:"Paula's Choice BHA",           price:  890000, oldPrice: 1100000, emoji:'🌟', badge:'',         rating:4.8, reviews:1876},
+  {id:'beauty_5',  category:'beauty',    name:'Kem Dưỡng Ẩm Neutrogena',      price:  290000, oldPrice:  370000, emoji:'🧴', badge:'Sale',     rating:4.5, reviews:3456},
+  {id:'beauty_6',  category:'beauty',    name:'Phấn Nước Laneige Cushion',    price:  950000, oldPrice: 1200000, emoji:'💝', badge:'',         rating:4.7, reviews:1234},
+  {id:'beauty_7',  category:'beauty',    name:'Nước Tẩy Trang Bioderma',      price:  290000, oldPrice:  370000, emoji:'💧', badge:'Hot',      rating:4.8, reviews:8765},
+  {id:'beauty_8',  category:'beauty',    name:'Mặt Nạ JM Solution',           price:   45000, oldPrice:   60000, emoji:'🎭', badge:'',         rating:4.4, reviews:5432},
+  {id:'furniture_1',category:'furniture',name:'Ghế Công Thái Học',            price: 4500000, oldPrice: 5800000, emoji:'🪑', badge:'Hot',      rating:4.9, reviews:876},
+  {id:'furniture_2',category:'furniture',name:'Bàn Làm Việc Gỗ Sồi',         price: 2800000, oldPrice: 3600000, emoji:'🪵', badge:'',         rating:4.7, reviews:654},
+  {id:'furniture_3',category:'furniture',name:'Kệ Sách Billy',                price:  890000, oldPrice: 1100000, emoji:'📚', badge:'',         rating:4.5, reviews:2341},
+  {id:'furniture_4',category:'furniture',name:'Đèn Bàn LED Xiaomi',           price:  450000, oldPrice:  590000, emoji:'💡', badge:'New',      rating:4.6, reviews:1234},
+  {id:'furniture_5',category:'furniture',name:'Ghế Sofa Góc L',               price:12500000, oldPrice:16000000, emoji:'🛋️',badge:'Sale',     rating:4.8, reviews:432},
+  {id:'furniture_6',category:'furniture',name:'Tủ Quần Áo 6 Cánh',           price: 4200000, oldPrice: 5500000, emoji:'🚪', badge:'',         rating:4.4, reviews:345},
+  {id:'furniture_7',category:'furniture',name:'Giường Ngủ Gỗ Thông 1m6',     price: 5800000, oldPrice: 7200000, emoji:'🛏️',badge:'',         rating:4.6, reviews:234},
+  {id:'furniture_8',category:'furniture',name:'Bàn Cà Phê Kính Cường Lực',   price: 1800000, oldPrice: 2300000, emoji:'☕', badge:'New',      rating:4.5, reviews:456},
+  {id:'sport_1',   category:'sport',     name:'Vợt Cầu Lông Yonex Astrox',   price: 3200000, oldPrice: 4000000, emoji:'🏸', badge:'Hot',      rating:4.8, reviews:1234},
+  {id:'sport_2',   category:'sport',     name:'Thảm Yoga TPE 6mm',            price:  380000, oldPrice:  490000, emoji:'🧘', badge:'',         rating:4.6, reviews:2341},
+  {id:'sport_3',   category:'sport',     name:'Bóng Đá Nike Premier League',  price:  890000, oldPrice: 1100000, emoji:'⚽', badge:'New',      rating:4.7, reviews:876},
+  {id:'sport_4',   category:'sport',     name:'Găng Tay Boxing Everlast',     price:  650000, oldPrice:  820000, emoji:'🥊', badge:'',         rating:4.5, reviews:654},
+  {id:'sport_5',   category:'sport',     name:'Xe Đạp Địa Hình Giant ATX',   price: 8900000, oldPrice:11000000, emoji:'🚴', badge:'Sale',     rating:4.8, reviews:432},
+  {id:'sport_6',   category:'sport',     name:'Vợt Tennis Wilson Pro Staff',  price: 4500000, oldPrice: 5800000, emoji:'🎾', badge:'',         rating:4.9, reviews:345},
+  {id:'sport_7',   category:'sport',     name:'Tạ Tay Điều Chỉnh 20kg',      price: 1200000, oldPrice: 1600000, emoji:'💪', badge:'Hot',      rating:4.6, reviews:876},
+  {id:'sport_8',   category:'sport',     name:'Kính Bơi Speedo Fastskin',     price:  590000, oldPrice:  750000, emoji:'🏊', badge:'New',      rating:4.7, reviews:567},
+]
+
+async function fetchProducts() {
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:3rem"><div class="loading-dots" style="justify-content:center"><span></span><span></span><span></span></div></div>';
+  try {
+    const resp = await fetch(window.SHOPME_GATEWAY + '/products', { signal: AbortSignal.timeout(8000) });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    if (!Array.isArray(data) || data.length === 0) throw new Error('empty response');
+    PRODUCTS = data;
+    console.log('✅ Loaded', PRODUCTS.length, 'products from API');
+  } catch(e) {
+    console.warn('fetchProducts API error, using fallback:', e.message);
+    PRODUCTS = FALLBACK_PRODUCTS;
+  }
+  renderProducts();
+  renderHeroVisual();
+  renderAIRecs();
+  CATEGORIES = CATEGORIES.map(c => ({...c, count: PRODUCTS.filter(p => p.category === c.id).length || c.count}));
+  renderCategories();
+}
+
+// ─── STATE ───
+let cart = [];
+let currentCategory = 'all';
+let checkoutStep = 1;
+let checkoutData = { name:'', phone:'', address:'', city:'', payment:'' };
+let aiOpen = false;
+let aiHistory = [
+  { role:'ai', text:'Xin chào! 👋 Tôi là ShopMe AI. Tôi có thể giúp bạn tìm sản phẩm phù hợp, so sánh giá, hoặc tư vấn theo nhu cầu của bạn. Bạn cần tìm gì hôm nay?' }
+];
+
+// ─── INIT ───
+window.onload = async () => {
+  try {
+    await fetchCategories();
+    await fetchProducts();
+  } catch(e) {
+    console.error('Failed to load data:', e);
+  }
+  renderAIMessages();
+  updateSuggestions(['Laptop tốt nhất', 'Áo thun giá rẻ', 'Sách hay nên đọc', 'Vitamin sức khỏe']);
+};
+
+// ─── CATEGORIES ───
+function renderCategories() {
+  const grid = document.getElementById('categoriesGrid');
+  grid.innerHTML = CATEGORIES.map(c => `
+    <div class="cat-card ${currentCategory===c.id?'active':''}" onclick="setCategory('${c.id}')">
+      <div class="cat-emoji">${c.emoji}</div>
+      <div class="cat-name">${c.name}</div>
+      <div class="cat-count">${c.count} sản phẩm</div>
+    </div>
+  `).join('');
+}
+
+function setCategory(id) {
+  currentCategory = id;
+  renderCategories();
+  renderProducts();
+  const title = document.getElementById('productsTitle');
+  if(id==='all') title.textContent='Sản phẩm nổi bật';
+  else { const cat = CATEGORIES.find(c=>c.id===id); title.textContent = cat ? cat.name : 'Sản phẩm'; }
+  document.getElementById('productsSection').scrollIntoView({behavior:'smooth'});
+}
+
+// ─── PRODUCTS ───
+function renderProducts(list) {
+  const grid = document.getElementById('productsGrid');
+  let products = list || PRODUCTS;
+  if(currentCategory !== 'all') products = products.filter(p => p.category === currentCategory);
+  if(!products.length) { grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:3rem">Không tìm thấy sản phẩm nào</div>'; return; }
+  grid.innerHTML = products.map(p => `
+    <div class="product-card" onclick="addToCartById('${p.id}')">
+      <div class="product-img">
+        ${p.badge?`<span class="product-badge">${p.badge}</span>`:''}
+        <span class="product-wishlist">🤍</span>
+        ${p.emoji}
+      </div>
+      <div class="product-info">
+        <div class="product-cat">${CATEGORIES.find(c=>c.id===p.category)?.name||''}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-rating"><span class="stars">★</span>${p.rating} (${p.reviews.toLocaleString()})</div>
+        <div class="product-footer">
+          <div>
+            <div class="product-price">${fmt(p.price)}</div>
+            ${p.oldPrice?`<div class="product-price-old">${fmt(p.oldPrice)}</div>`:''}
+          </div>
+          <button class="btn-add-cart" onclick="event.stopPropagation();addToCartById('${p.id}')">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  if(!q) { currentCategory='all'; renderCategories(); renderProducts(); return; }
+  const filtered = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || CATEGORIES.find(c=>c.id===p.category)?.name.toLowerCase().includes(q));
+  renderProducts(filtered);
+}
+
+function renderHeroVisual() {
+  const v = document.getElementById('heroVisual');
+  const samples = PRODUCTS.slice(0,4);
+  v.innerHTML = samples.map(p=>`
+    <div class="hero-card" onclick="addToCartById('${p.id}')">
+      <div class="hero-card-emoji">${p.emoji}</div>
+      <div class="hero-card-name">${p.name.slice(0,24)}...</div>
+      <div class="hero-card-price">${fmt(p.price)}</div>
+    </div>
+  `).join('');
+}
+
+function renderAIRecs() {
+  const grid = document.getElementById('aiRecsGrid');
+  const recs = [...PRODUCTS].sort(()=>Math.random()-0.5).slice(0,4);
+  grid.innerHTML = recs.map(p=>`
+    <div class="product-card" onclick="addToCartById('${p.id}')">
+      <div class="product-img">
+        <span class="product-wishlist">🤍</span>
+        ${p.emoji}
+      </div>
+      <div class="product-info">
+        <div class="product-cat">${CATEGORIES.find(c=>c.id===p.category)?.name||''}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-rating"><span class="stars">★</span>${p.rating}</div>
+        <div class="product-footer">
+          <div class="product-price">${fmt(p.price)}</div>
+          <button class="btn-add-cart" onclick="event.stopPropagation();addToCartById('${p.id}')">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── CART ───
+function addToCartById(id) {
+  const product = PRODUCTS.find(p=>p.id===id);
+  if(!product) return;
+  const existing = cart.find(i=>i.id===id);
+  if(existing) existing.qty++;
+  else cart.push({...product, qty:1});
+  updateCartBadge();
+  showToast(`✅ ${product.emoji} Đã thêm vào giỏ hàng`);
+  logBehavior(product.id, product.category, 'add_to_cart', product.name, product.price);
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById('cartBadge');
+  const total = cart.reduce((s,i)=>s+i.qty,0);
+  badge.textContent = total;
+  badge.style.display = total>0 ? 'flex' : 'none';
+}
+
+function openCart() {
+  document.getElementById('cartOverlay').classList.add('open');
+  renderCartItems();
+}
+function closeCart() { document.getElementById('cartOverlay').classList.remove('open'); }
+function handleCartOverlayClick(e) { if(e.target===document.getElementById('cartOverlay')) closeCart(); }
+
+function renderCartItems() {
+  const container = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if(!cart.length) {
+    container.innerHTML='<div class="cart-empty"><div class="cart-empty-icon">🛒</div><div>Giỏ hàng trống</div><div style="font-size:0.8rem;margin-top:0.5rem;color:var(--text-muted)">Thêm sản phẩm để bắt đầu mua sắm</div></div>';
+    footer.style.display='none'; return;
+  }
+  container.innerHTML = cart.map(item=>`
+    <div class="cart-item">
+      <div class="cart-item-emoji">${item.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">${fmt(item.price)}</div>
+      </div>
+      <div class="cart-item-qty">
+        <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
+        <span class="qty-val">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+      </div>
+      <button class="cart-item-remove" onclick="removeFromCart('${item.id}')">🗑</button>
+    </div>
+  `).join('');
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('cartSubtotal').textContent = fmt(total);
+  document.getElementById('cartTotal').textContent = fmt(total);
+  footer.style.display='block';
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i=>i.id===id);
+  if(!item) return;
+  const oldQty = item.qty;
+  item.qty += delta;
+  if(item.qty<=0) cart = cart.filter(i=>i.id!==id);
+  if(delta > 0) {
+    logBehavior(item.id, item.category, 'add_to_cart', item.name, item.price);
+  } else if(oldQty > 0 && item.qty <= 0) {
+    logBehavior(item.id, item.category, 'click', item.name, item.price);
+  }
+  updateCartBadge();
+  renderCartItems();
+}
+function removeFromCart(id) {
+  const item = cart.find(i=>i.id===id);
+  if(item) {
+    logBehavior(item.id, item.category, 'click', item.name, item.price);
+  }
+  cart=cart.filter(i=>i.id!==id);
+  updateCartBadge();
+  renderCartItems();
+}
+
+// ─── CHECKOUT ───
+function openCheckout() {
+  closeCart();
+  checkoutStep = 1;
+  checkoutData = { name:'', phone:'', address:'', city:'', payment:'' };
+  document.getElementById('checkoutModal').classList.add('open');
+  renderCheckoutStep();
+}
+function closeCheckout() { document.getElementById('checkoutModal').classList.remove('open'); }
+
+function renderCheckoutStep() {
+  const steps = ['Thông tin', 'Thanh toán', 'Xác nhận'];
+  const stepsHtml = steps.map((s,i)=>`<div class="modal-step ${checkoutStep===i+1?'active':checkoutStep>i+1?'done':''}">${checkoutStep>i+1?'✓ ':''}${s}</div>`).join('');
+  document.getElementById('modalTitle').textContent = ['Thông tin giao hàng','Chọn thanh toán','Xác nhận đơn hàng',''][checkoutStep-1] || 'Hoàn tất';
+
+  if(checkoutStep===1) {
+    document.getElementById('modalBody').innerHTML=`
+      <div class="modal-steps">${stepsHtml}</div>
+      <div class="form-group"><label class="form-label">Họ và tên</label><input class="form-input" id="f_name" value="${checkoutData.name}" placeholder="Nguyễn Văn An"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Số điện thoại</label><input class="form-input" id="f_phone" value="${checkoutData.phone}" placeholder="0901234567"></div>
+        <div class="form-group"><label class="form-label">Thành phố</label><input class="form-input" id="f_city" value="${checkoutData.city}" placeholder="Hà Nội"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Địa chỉ giao hàng</label><input class="form-input" id="f_addr" value="${checkoutData.address}" placeholder="123 Đường ABC, Phường XYZ"></div>
+    `;
+    document.getElementById('modalFooter').innerHTML=`
+      <button class="btn-secondary" onclick="closeCheckout()">Huỷ</button>
+      <button class="btn-next" onclick="nextCheckout(1)">Tiếp theo →</button>
+    `;
+  } else if(checkoutStep===2) {
+    const methods = [{id:'cash',icon:'💵',name:'Tiền mặt'},{id:'transfer',icon:'🏦',name:'Chuyển khoản'},{id:'card',icon:'💳',name:'Thẻ tín dụng'},{id:'momo',icon:'💜',name:'MoMo'}];
+    document.getElementById('modalBody').innerHTML=`
+      <div class="modal-steps">${stepsHtml}</div>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1.2rem">Chọn hình thức thanh toán phù hợp với bạn</p>
+      <div class="payment-methods">
+        ${methods.map(m=>`
+          <div class="pay-method ${checkoutData.payment===m.id?'selected':''}" onclick="selectPayment('${m.id}')">
+            <div class="pay-method-icon">${m.icon}</div>
+            <div class="pay-method-name">${m.name}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('modalFooter').innerHTML=`
+      <button class="btn-secondary" onclick="checkoutStep=1;renderCheckoutStep()">← Quay lại</button>
+      <button class="btn-next" onclick="nextCheckout(2)">Xác nhận →</button>
+    `;
+  } else if(checkoutStep===3) {
+    const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+    const payLabel = {cash:'Tiền mặt',transfer:'Chuyển khoản',card:'Thẻ tín dụng',momo:'MoMo'}[checkoutData.payment];
+    document.getElementById('modalBody').innerHTML=`
+      <div class="modal-steps">${stepsHtml}</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1rem;font-size:0.85rem;">
+        <div style="margin-bottom:0.4rem"><b>📍 Giao đến:</b> ${checkoutData.name}</div>
+        <div style="color:var(--text-muted)">${checkoutData.address}, ${checkoutData.city}</div>
+        <div style="color:var(--text-muted)">${checkoutData.phone}</div>
+      </div>
+      <div class="order-confirm-items">
+        ${cart.map(i=>`<div class="confirm-item"><span>${i.emoji} ${i.name} x${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
+        <div class="confirm-total"><span>Tổng cộng</span><span>${fmt(total)}</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:var(--text-muted)">💳 Thanh toán: <b style="color:var(--text)">${payLabel}</b></div>
+    `;
+    document.getElementById('modalFooter').innerHTML=`
+      <button class="btn-secondary" onclick="checkoutStep=2;renderCheckoutStep()">← Quay lại</button>
+      <button class="btn-next" onclick="placeOrder()">🎉 Đặt hàng ngay!</button>
+    `;
+  } else if(checkoutStep===4) {
+    document.getElementById('modalBody').innerHTML=`
+      <div class="success-screen">
+        <div class="success-icon">🎉</div>
+        <div class="success-title">Đặt hàng thành công!</div>
+        <div class="success-msg">Cảm ơn bạn đã mua sắm tại ShopMe!<br>Đơn hàng của bạn đang được xử lý.<br>Mã đơn: <b>#SM${Date.now().toString().slice(-6)}</b></div>
+      </div>
+    `;
+    document.getElementById('modalFooter').innerHTML=`
+      <button class="btn-next" style="flex:1" onclick="closeCheckout()">Về trang chủ</button>
+    `;
+  }
+}
+
+function nextCheckout(step) {
+  if(step===1) {
+    checkoutData.name = document.getElementById('f_name').value;
+    checkoutData.phone = document.getElementById('f_phone').value;
+    checkoutData.address = document.getElementById('f_addr').value;
+    checkoutData.city = document.getElementById('f_city').value;
+    if(!checkoutData.name||!checkoutData.phone||!checkoutData.address||!checkoutData.city) { showToast('⚠️ Vui lòng điền đầy đủ thông tin'); return; }
+  } else if(step===2) {
+    if(!checkoutData.payment) { showToast('⚠️ Vui lòng chọn hình thức thanh toán'); return; }
+  }
+  checkoutStep++;
+  renderCheckoutStep();
+}
+
+function selectPayment(id) { checkoutData.payment=id; renderCheckoutStep(); }
+
+async function placeOrder() {
+  const btn = document.querySelector('.btn-next');
+  if(btn) { btn.disabled=true; btn.textContent='⏳ Đang xử lý...'; }
+  try {
+    const result = await checkoutToBackend(cart, checkoutData);
+    console.log('Order result:', result);
+  } catch(e) {
+    console.warn('Order backend error (continuing):', e);
+  }
+  // Log behavior for purchased items
+  cart.forEach(item => logBehavior(item.id, item.category, 'purchase', item.name, item.price));
+  cart=[]; updateCartBadge();
+  checkoutStep=4; renderCheckoutStep();
+  renderAIRecs();
+}
+
+// ─── AI CHATBOT ───
+let useGraphMode = false;
+
+function toggleAI() {
+  aiOpen = !aiOpen;
+  document.getElementById('aiPanel').classList.toggle('open', aiOpen);
+}
+
+function toggleGraphMode() {
+  useGraphMode = !useGraphMode;
+  const btn = document.getElementById('graphToggleBtn');
+  const lbl = document.getElementById('aiStatusLabel');
+  if (useGraphMode) {
+    btn.style.background = '#6c63ff';
+    btn.style.color = '#fff';
+    lbl.textContent = '🕸️ Knowledge Graph mode';
+  } else {
+    btn.style.background = '#1a1a2e';
+    btn.style.color = '#a78bfa';
+    lbl.textContent = '● Đang hoạt động';
+  }
+}
+
+function renderAIMessages() {
+  const container = document.getElementById('aiMessages');
+  container.innerHTML = aiHistory.map(m=>`
+    <div class="ai-msg ${m.role==='user'?'user':''}">
+      ${m.role!=='user'?'<div style="font-size:1.2rem">🤖</div>':''}
+      <div class="ai-bubble">${m.text}</div>
+      ${m.role==='user'?'<div style="font-size:1.2rem">👤</div>':''}
+    </div>
+  `).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+function renderAISuggestedProducts(products) {
+  const el = document.getElementById('aiProductCards');
+  if (!products || products.length === 0) { el.style.display='none'; return; }
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div style="font-size:0.72rem;color:#a78bfa;margin-bottom:4px">📦 Gợi ý từ AI:</div>
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">
+      ${products.map(p=>`
+        <div onclick='logBehavior(${JSON.stringify(p.id||p.product_id||"")},${JSON.stringify(p.service||"unknown")},"click",${JSON.stringify(p.name||"")},${Number(p.price)||0})'
+          style="min-width:110px;background:#1a1a2e;border:1px solid #2d2b55;border-radius:8px;
+                 padding:7px 8px;cursor:pointer;transition:border .2s"
+          onmouseover="this.style.borderColor='#6c63ff'" onmouseout="this.style.borderColor='#2d2b55'">
+          <div style="font-size:1.4rem;text-align:center">${p.emoji||'🛍️'}</div>
+          <div style="font-size:0.68rem;color:#e2e8f0;margin-top:2px;line-height:1.2">${p.name}</div>
+          <div style="font-size:0.68rem;color:#6c63ff;font-weight:600;margin-top:3px">${(p.price||0).toLocaleString('vi-VN')}đ</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function updateSuggestions(sugs) {
+  document.getElementById('aiSuggestions').innerHTML = sugs.map(s=>`<span class="ai-suggestion" onclick="askAI(\'${s}\')">${s}</span>`).join('');
+}
+
+function askAI(text) {
+  document.getElementById('aiInput').value = text;
+  sendAI();
+}
+
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  aiHistory.push({role:'user', text: msg});
+  renderAIMessages();
+  renderAISuggestedProducts([]);
+
+  const loadingId = 'loading_' + Date.now();
+  const container = document.getElementById('aiMessages');
+  const loadingEl = document.createElement('div');
+  loadingEl.className = 'ai-msg';
+  loadingEl.id = loadingId;
+  loadingEl.innerHTML = '<div style="font-size:1.2rem">🤖</div><div class="ai-bubble"><div class="loading-dots"><span></span><span></span><span></span></div></div>';
+  container.appendChild(loadingEl);
+  container.scrollTop = container.scrollHeight;
+
+  const GATEWAY = window.SHOPME_GATEWAY || '';
+  const userId = localStorage.getItem('shopme_user_id') || 'anon';
+  const historyPayload = aiHistory.filter(m=>m.role!=='loading').slice(-6)
+    .map(m=>({role:m.role==='user'?'user':'assistant', content:m.text}));
+  const endpoint = useGraphMode ? '/chat-graph' : '/chatbot';
+
+  try {
+    const res = await fetch(GATEWAY + endpoint, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ message: msg, user_id: userId, history: historyPayload })
+    });
+    if (!res.ok) {
+      document.getElementById(loadingId)?.remove();
+      const errData = await res.json().catch(()=>({}));
+      const fallbackMsg = (errData && errData.detail && errData.detail.message) ||
+        '⚠️ Knowledge Graph chưa sẵn sàng. Tắt Graph mode để dùng Vector RAG.';
+      aiHistory.push({role:'ai', text: fallbackMsg});
+      renderAIMessages();
+      return;
+    }
+    const data = await res.json();
+    const reply = data.reply || 'Xin lỗi, tôi không thể phản hồi lúc này.';
+    const products = data.suggested_products || [];
+    const source = data.source || 'unknown';
+    const queryType = data.query_type || '';
+    document.getElementById(loadingId)?.remove();
+    aiHistory.push({role:'ai', text: reply});
+    renderAIMessages();
+    renderAISuggestedProducts(products);
+    const sourceLabel = source === 'graph_rag' ? '🕸️ Graph RAG' : '🔍 Vector RAG';
+    document.getElementById('aiStatusLabel').textContent = sourceLabel + ' · ' + queryType;
+    setTimeout(()=>{
+      document.getElementById('aiStatusLabel').textContent = useGraphMode ? '🕸️ Knowledge Graph mode' : '● Đang hoạt động';
+    }, 4000);
+    updateSuggestions(['Sản phẩm tốt nhất?','So sánh giá','Tư vấn theo ngân sách','Phổ biến nhất']);
+    products.slice(0,3).forEach(p => {
+      if(p.id||p.product_id) logBehavior(p.id||p.product_id, p.service||'unknown', 'view', p.name||'', Number(p.price)||0);
+    });
+  } catch(e) {
+    // Retry directly to AI service if gateway route is unavailable.
+    try {
+      const directRes = await fetch('http://localhost:8006' + endpoint, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ message: msg, user_id: userId, history: historyPayload })
+      });
+      if (directRes.ok) {
+        const directData = await directRes.json();
+        const reply = directData.reply || 'Xin lỗi, tôi không thể phản hồi lúc này.';
+        const products = directData.suggested_products || [];
+        document.getElementById(loadingId)?.remove();
+        aiHistory.push({role:'ai', text: reply});
+        renderAIMessages();
+        renderAISuggestedProducts(products);
+        return;
+      }
+    } catch(_) {}
+
+    document.getElementById(loadingId)?.remove();
+    const fallback = getOfflineAIReply(msg);
+    aiHistory.push({role:'ai', text: fallback});
+    renderAIMessages();
+  }
+}
+
+function getOfflineAIReply(msg) {
+  const lower = msg.toLowerCase();
+  if(lower.includes('laptop')||lower.includes('máy tính')) return '💻 Gợi ý: <b>MacBook Air M3</b> (28,990,000đ) hoặc <b>HP Pavilion Gaming</b> (18,500,000đ). Bạn cần dùng cho công việc hay gaming?';
+  if(lower.includes('điện thoại')||lower.includes('iphone')) return '📱 <b>iPhone 15 Pro Max</b> (33,990,000đ) hoặc <b>Samsung A55</b> (9,490,000đ). Ngân sách bạn khoảng bao nhiêu?';
+  if(lower.includes('sách')||lower.includes('đọc')) return '📚 <b>Đắc Nhân Tâm</b> (86,000đ) và <b>Atomic Habits</b> (118,000đ) đang rất hot!';
+  if(lower.includes('rẻ')||lower.includes('giá rẻ')) return '💡 Giá tốt: Mì Hảo Hảo 5k, Sách Đắc Nhân Tâm 86k, Áo Phông Oversize 250k.';
+  return '🛍️ Tôi tư vấn: Laptop, Điện thoại, Tablet, Thời trang, Giày, Sách, Đồ ăn, Làm đẹp, Nội thất, Thể thao. Bạn cần gì?';
+}
+
+// ─── UTILS ───
+function fmt(n) { return n.toLocaleString('vi-VN')+'đ'; }
+
+function showToast(msg) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className='toast'; toast.innerHTML=msg;
+  container.appendChild(toast);
+  setTimeout(()=>toast.remove(), 2800);
+}
+
+function showSection(s) {
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+fastapi==0.111.0
+uvicorn==0.30.1
+
+# Database
+pymongo==4.7.2
+motor==3.4.0
+
+# Neo4j
+neo4j==5.20.0
+
+# ML — PyTorch CPU (installed separately in Dockerfile for smaller image)
+# torch installed via --extra-index-url in Dockerfile
+numpy==1.26.4
+
+# ML — Vector Search
+faiss-cpu==1.8.0
+scikit-learn==1.5.0
+
+# HTTP client
+httpx==0.27.0
+requests==2.31.0
+
+# FastAPI extras
+python-multipart==0.0.9
+pydantic==2.7.1

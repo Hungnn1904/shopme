@@ -1,0 +1,162 @@
+TÀI LIỆU KỸ THUẬT
+XÂY DỰNG RAG VÀ CHAT DỰA TRÊN KB_GRAPH
+
+1) Mục tiêu
+- Triển khai chatbot gợi ý sản phẩm dựa trên Knowledge Graph (Neo4j).
+- Đảm bảo phản hồi chat ưu tiên dữ liệu từ đồ thị tri thức (Graph RAG).
+- Có cơ chế fallback sang Vector RAG khi graph chưa sẵn sàng.
+- Đồng bộ dữ liệu gợi ý với dữ liệu sản phẩm thật trên frontend.
+
+2) Phạm vi hệ thống
+- recommendation-service (FastAPI, cổng 8006): xử lý chat và gợi ý.
+- customer-service (Django, cổng 8001): giao diện khách hàng và proxy chat.
+- product-service (Django/PostgreSQL, cổng 8003): nguồn dữ liệu sản phẩm.
+- neo4j (Neo4j 5.x, cổng 7474/7687): lưu Knowledge Graph.
+- docker-compose: cấu hình liên kết dịch vụ và biến môi trường.
+
+3) Kiến trúc RAG + Graph
+3.1 Thành phần chính
+- GraphRAGChatbot:
+  + Kết nối Neo4j bằng Bolt URI.
+  + Truy vấn top sản phẩm theo tương tác người dùng.
+  + Truy vấn sản phẩm liên quan theo co-interaction.
+- RAGChatbot (Vector DB):
+  + Dùng để fallback khi graph không sẵn sàng.
+- API chat:
+  + POST /chat/: ưu tiên Graph RAG, fallback Vector RAG.
+  + POST /chat-graph/: bắt buộc Graph RAG.
+
+3.2 Cơ chế ưu tiên truy xuất
+- Nếu graph_chatbot.ready = true:
+  + /chat/ sẽ gọi graph_chatbot.respond_to_query().
+- Nếu graph không sẵn sàng hoặc trả về graph_unavailable:
+  + /chat/ fallback sang rag_chatbot.respond_to_query().
+- /chat-graph/ trả 503 nếu graph chưa sẵn sàng.
+
+4) Mô hình dữ liệu KB_Graph
+4.1 Nodes
+- User {user_id, segment}
+- Product {product_id, name, description, category, price}
+- Interaction {interaction_id, timestamp, behavior_step}
+- Category {name}
+- ActionType {name}
+
+4.2 Relationships
+- (User)-[:PERFORMED]->(Interaction)
+- (Interaction)-[:ON_PRODUCT]->(Product)
+- (Interaction)-[:HAS_ACTION]->(ActionType)
+- (Product)-[:IN_CATEGORY]->(Category)
+- (User)-[:INTERACTED {timestamp, behavior_step, action}]->(Product)
+- (Interaction)-[:NEXT {user_id, from_step, to_step}]->(Interaction)
+
+4.3 Ràng buộc uniqueness
+- User.user_id
+- Product.product_id
+- Category.name
+- ActionType.name
+- Interaction.interaction_id
+
+5) Quy trình đồng bộ dữ liệu cho KB_Graph
+5.1 Sinh behavior từ Product DB thật
+- Script: recommendation-service/ml_pipeline/generate_behavior_from_product_db.py
+- Đầu vào: API /api/items/ của product-service.
+- Đầu ra: behavior_events_500_users.csv (500 users, 8 events/user, >= 101 products).
+
+5.2 Build graph vào Neo4j
+- Script: recommendation-service/ml_pipeline/build_neo4j_graph.py
+- Chức năng:
+  + Upsert nodes/relationships vào Neo4j.
+  + Tạo NEXT edges theo thứ tự hành vi.
+  + Xuất evidence (CSV/JSON/query mẫu).
+
+5.3 Nguyên tắc quan trọng
+- Luôn clear graph cũ trước khi rebuild để tránh trùng dữ liệu cũ + mới.
+- Product ID trong graph phải trùng Product ID thật của product-service.
+
+6) Luồng request chat từ frontend
+- User nhập câu hỏi trên giao diện customer-service.
+- customer-service gọi recommendation-service (/chat/).
+- recommendation-service:
+  + Nếu graph ready -> truy vấn Neo4j và tạo câu trả lời từ graph.
+  + Nếu graph unavailable -> fallback vector RAG.
+- Kết quả trả về frontend gồm:
+  + response (nội dung chat)
+  + products (danh sách sản phẩm liên quan)
+  + query_type (graph_popularity, graph_related_products, ...)
+
+7) Cấu hình môi trường bắt buộc
+Trong recommendation-service:
+- GRAPH_RAG_ENABLED=true
+- NEO4J_URI=bolt://neo4j:7687
+- NEO4J_USER=neo4j
+- NEO4J_PASSWORD=password
+- NEO4J_DATABASE=neo4j
+
+Trong customer-service:
+- RECOMMENDATION_SERVICE_URL=http://recommendation-service:8006
+- PRODUCT_SERVICE_URL=http://product-service:8000
+
+8) Quy trình triển khai đề xuất (thực tế)
+B1. Khởi động dịch vụ:
+- docker compose up -d --build
+
+B2. Kiểm tra product-service có đủ dữ liệu:
+- GET http://localhost:8003/api/items/
+- Yêu cầu: số lượng sản phẩm >= 101 (khuyến nghị 140)
+
+B3. Tạo behavior CSV từ product thật:
+- python recommendation-service/ml_pipeline/generate_behavior_from_product_db.py --product-service-url http://localhost:8003 --users 500 --events-per-user 8 --output recommendation-service/data/behavior_events_500_users.csv
+
+B4. Xóa graph cũ:
+- docker exec neo4j-db cypher-shell -u neo4j -p password "MATCH (n) DETACH DELETE n;"
+
+B5. Build lại graph:
+- python recommendation-service/ml_pipeline/build_neo4j_graph.py --input recommendation-service/data/behavior_events_500_users.csv --uri bolt://localhost:7687 --user neo4j --password password --database neo4j --evidence-dir recommendation-service/ml_pipeline/evidence
+
+B6. Kiểm tra chat + health:
+- GET http://localhost:8006/health/
+- graph_rag_enabled = true
+- graph_rag_ready = true
+
+9) Kiểm thử và tiêu chí đạt
+9.1 Kiểm thử dữ liệu graph
+- Product nodes phải khớp với product-service.
+- Không được còn tên synthetic dạng *_item_*.
+- Không được có product_id vượt ngoài tập id thật.
+
+9.2 Kiểm thử chat
+- Gọi /chat-graph với query bất kỳ:
+  + Trả về query_type hợp lệ (graph_popularity hoặc graph_related_products).
+  + products có tên sản phẩm thật (VD: ASUS Laptop Model 140, Sony Headphone Model 92...).
+- Gọi /chat:
+  + Ưu tiên Graph RAG.
+  + Fallback hoạt động khi graph unavailable.
+
+10) Vấn đề đã gặp và bài học
+Vấn đề:
+- Chat trả về sản phẩm không có trên frontend (accessory_item_xx, cloth_item_xx).
+
+Nguyên nhân:
+- Neo4j chứa cả dữ liệu synthetic cũ và dữ liệu thật mới.
+- Truy vấn top interaction ưu tiên node synthetic có tương tác cao.
+
+Khắc phục:
+- Regenerate behavior từ product-service thật.
+- Clear toàn bộ graph cũ.
+- Build lại graph sạch.
+
+Kết quả:
+- Graph chỉ còn dữ liệu thật, chat và frontend đồng bộ.
+
+11) Hướng mở rộng
+- Thêm bộ lọc xác thực product_id với product-service trước khi render kết quả chat.
+- Thêm lịch rebuild graph định kỳ (ETL schedule).
+- Thêm cache hợp lý và cơ chế invalidate khi catalog thay đổi.
+- Thêm observability (metrics cho query_type, thời gian truy vấn, fallback rate).
+
+12) Kết luận
+Giải pháp RAG + chat dựa trên KB_Graph đã đáp ứng mục tiêu kỹ thuật:
+- Ưu tiên tri thức đồ thị cho gợi ý theo hành vi.
+- Có fallback an toàn khi graph không sẵn sàng.
+- Đảm bảo tính nhất quán với dữ liệu sản phẩm thật hiển thị trên frontend.
+- Sẵn sàng cho việc báo cáo và demo end-to-end.

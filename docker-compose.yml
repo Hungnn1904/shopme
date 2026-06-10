@@ -1,0 +1,535 @@
+version: '3.9'
+
+services:
+
+  # ─────────────────────────── GATEWAY ───────────────────────────
+  nginx-gateway:
+    image: nginx:alpine
+    container_name: shopme-gateway
+    ports:
+      - "80:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      user-service:
+        condition: service_started
+      cart-service:
+        condition: service_started
+      order-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+      shipping-service:
+        condition: service_started
+      ai-service:
+        condition: service_started
+      laptop-service:
+        condition: service_started
+      mobile-service:
+        condition: service_started
+      tablet-service:
+        condition: service_started
+      clothes-service:
+        condition: service_started
+      shoes-service:
+        condition: service_started
+      book-service:
+        condition: service_started
+      food-service:
+        condition: service_started
+      beauty-service:
+        condition: service_started
+      furniture-service:
+        condition: service_started
+      sport-service:
+        condition: service_started
+      frontend-shop:
+        condition: service_started
+      frontend-admin:
+        condition: service_started
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  # ─────────────────────────── FRONTENDS ───────────────────────────
+  frontend-shop:
+    build: ./frontend-shop
+    container_name: shopme-frontend-shop
+    ports:
+      - "3000:80"
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  frontend-admin:
+    build: ./frontend-admin
+    container_name: shopme-frontend-admin
+    ports:
+      - "3001:80"
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  # ─────────────────────────── CORE SERVICES ───────────────────────────
+  user-service:
+    build: ./user-service
+    container_name: shopme-user
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_HOST=db-mysql
+      - DB_NAME=shopme_users
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-user-secret-key-2026
+      - DEBUG=1
+    depends_on:
+      db-mysql:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  cart-service:
+    build: ./cart-service
+    container_name: shopme-cart
+    ports:
+      - "8001:8001"
+    environment:
+      - REDIS_HOST=db-redis
+      - REDIS_PORT=6379
+      - SECRET_KEY=shopme-cart-secret-key-2026
+      - DEBUG=1
+    depends_on:
+      db-redis:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  order-service:
+    build: ./order-service
+    container_name: shopme-order
+    ports:
+      - "8002:8002"
+    environment:
+      - DB_HOST=db-postgres-core
+      - DB_NAME=shopme_orders
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-order-secret-key-2026
+      - USER_SERVICE_URL=http://user-service:8000
+      - PAYMENT_SERVICE_URL=http://payment-service:8003
+      - SHIPPING_SERVICE_URL=http://shipping-service:8004
+      - DEBUG=1
+    depends_on:
+      db-postgres-core:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  payment-service:
+    build: ./payment-service
+    container_name: shopme-payment
+    ports:
+      - "8003:8003"
+    environment:
+      - DB_HOST=db-postgres-core
+      - DB_NAME=shopme_payments
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-payment-secret-key-2026
+      - ORDER_SERVICE_URL=http://order-service:8002
+      - DEBUG=1
+    depends_on:
+      db-postgres-core:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  shipping-service:
+    build: ./shipping-service
+    container_name: shopme-shipping
+    ports:
+      - "8004:8004"
+    environment:
+      - DB_HOST=db-postgres-core
+      - DB_NAME=shopme_shipping
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-shipping-secret-key-2026
+      - DEBUG=1
+    depends_on:
+      db-postgres-core:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  # ─────────────────────────── AI SERVICE ───────────────────────────
+  ai-service:
+    build: ./ai-service
+    container_name: shopme-ai
+    ports:
+      - "8006:8006"
+    env_file:
+      - .env
+    environment:
+      - MONGO_URI=mongodb://db-mongo:27017/shopme_ai
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - NEO4J_URI=${NEO4J_URI}
+      - NEO4J_USERNAME=${NEO4J_USERNAME}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
+      - NEO4J_DATABASE=${NEO4J_DATABASE}
+      - AURA_INSTANCEID=${AURA_INSTANCEID}
+      - AURA_INSTANCENAME=${AURA_INSTANCENAME}
+      - GRAPH_RAG_ENABLED=true
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-phi3}
+      - DEBUG=1
+    depends_on:
+      db-mongo:
+        condition: service_healthy
+      db-neo4j:
+        condition: service_started
+    networks:
+      - shopme-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # ─────────────────────────── PRODUCT SERVICES ───────────────────────────
+  laptop-service:
+    build: ./product-services/laptop-service
+    container_name: shopme-laptop
+    ports:
+      - "8010:8010"
+    environment:
+      - DB_HOST=db-postgres-products
+      - DB_NAME=shopme_laptop
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-laptop-secret-2026
+      - SERVICE_PORT=8010
+      - DEBUG=1
+    depends_on:
+      db-postgres-products:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  mobile-service:
+    build: ./product-services/mobile-service
+    container_name: shopme-mobile
+    ports:
+      - "8011:8011"
+    environment:
+      - DB_HOST=db-postgres-products
+      - DB_NAME=shopme_mobile
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-mobile-secret-2026
+      - SERVICE_PORT=8011
+      - DEBUG=1
+    depends_on:
+      db-postgres-products:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  tablet-service:
+    build: ./product-services/tablet-service
+    container_name: shopme-tablet
+    ports:
+      - "8012:8012"
+    environment:
+      - DB_HOST=db-postgres-products
+      - DB_NAME=shopme_tablet
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-tablet-secret-2026
+      - SERVICE_PORT=8012
+      - DEBUG=1
+    depends_on:
+      db-postgres-products:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  clothes-service:
+    build: ./product-services/clothes-service
+    container_name: shopme-clothes
+    ports:
+      - "8013:8013"
+    environment:
+      - DB_HOST=db-postgres-products
+      - DB_NAME=shopme_clothes
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-clothes-secret-2026
+      - SERVICE_PORT=8013
+      - DEBUG=1
+    depends_on:
+      db-postgres-products:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  shoes-service:
+    build: ./product-services/shoes-service
+    container_name: shopme-shoes
+    ports:
+      - "8014:8014"
+    environment:
+      - DB_HOST=db-postgres-products
+      - DB_NAME=shopme_shoes
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-shoes-secret-2026
+      - SERVICE_PORT=8014
+      - DEBUG=1
+    depends_on:
+      db-postgres-products:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  book-service:
+    build: ./product-services/book-service
+    container_name: shopme-book
+    ports:
+      - "8015:8015"
+    environment:
+      - DB_HOST=db-postgres-products
+      - DB_NAME=shopme_book
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-book-secret-2026
+      - SERVICE_PORT=8015
+      - DEBUG=1
+    depends_on:
+      db-postgres-products:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  food-service:
+    build: ./product-services/food-service
+    container_name: shopme-food
+    ports:
+      - "8016:8016"
+    environment:
+      - DB_HOST=db-postgres-products
+      - DB_NAME=shopme_food
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-food-secret-2026
+      - SERVICE_PORT=8016
+      - DEBUG=1
+    depends_on:
+      db-postgres-products:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  beauty-service:
+    build: ./product-services/beauty-service
+    container_name: shopme-beauty
+    ports:
+      - "8017:8017"
+    environment:
+      - DB_HOST=db-postgres-products
+      - DB_NAME=shopme_beauty
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-beauty-secret-2026
+      - SERVICE_PORT=8017
+      - DEBUG=1
+    depends_on:
+      db-postgres-products:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  furniture-service:
+    build: ./product-services/furniture-service
+    container_name: shopme-furniture
+    ports:
+      - "8018:8018"
+    environment:
+      - DB_HOST=db-postgres-products
+      - DB_NAME=shopme_furniture
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-furniture-secret-2026
+      - SERVICE_PORT=8018
+      - DEBUG=1
+    depends_on:
+      db-postgres-products:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  sport-service:
+    build: ./product-services/sport-service
+    container_name: shopme-sport
+    ports:
+      - "8019:8019"
+    environment:
+      - DB_HOST=db-postgres-products
+      - DB_NAME=shopme_sport
+      - DB_USER=shopme
+      - DB_PASS=shopme123
+      - SECRET_KEY=shopme-sport-secret-2026
+      - SERVICE_PORT=8019
+      - DEBUG=1
+    depends_on:
+      db-postgres-products:
+        condition: service_healthy
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+  # ─────────────────────────── DATABASES ───────────────────────────
+  db-mysql:
+    image: mysql:8
+    container_name: shopme-db-mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=root123
+      - MYSQL_DATABASE=shopme_users
+      - MYSQL_USER=shopme
+      - MYSQL_PASSWORD=shopme123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - shopme-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "shopme", "-pshopme123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  db-postgres-products:
+    image: postgres:15
+    container_name: shopme-db-postgres-products
+    environment:
+      - POSTGRES_USER=shopme
+      - POSTGRES_PASSWORD=shopme123
+      - POSTGRES_DB=shopme_products
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_products_data:/var/lib/postgresql/data
+      - ./init-scripts/init-product-dbs.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - shopme-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopme -d shopme_products"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  db-postgres-core:
+    image: postgres:15
+    container_name: shopme-db-postgres-core
+    environment:
+      - POSTGRES_USER=shopme
+      - POSTGRES_PASSWORD=shopme123
+      - POSTGRES_DB=shopme_core
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_core_data:/var/lib/postgresql/data
+      - ./init-scripts/init-core-dbs.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - shopme-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopme -d shopme_core"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  db-redis:
+    image: redis:7-alpine
+    container_name: shopme-db-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - shopme-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  db-mongo:
+    image: mongo:7
+    container_name: shopme-db-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - shopme-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # ─────────────────────────── NEO4J (Knowledge Graph) ───────────────────────
+  db-neo4j:
+    image: neo4j:5.18-community
+    container_name: shopme-db-neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/shopme123
+      - NEO4J_PLUGINS=[]
+      - NEO4J_dbms_memory_pagecache_size=256M
+      - NEO4J_dbms_memory_heap_initial__size=256M
+      - NEO4J_dbms_memory_heap_max__size=512M
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    networks:
+      - shopme-net
+    restart: unless-stopped
+
+networks:
+  shopme-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  postgres_products_data:
+  postgres_core_data:
+  redis_data:
+  mongo_data:
+  neo4j_data:
+  neo4j_logs:
